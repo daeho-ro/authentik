@@ -51,12 +51,33 @@ export const styles = css`
         flex-direction: column;
     }
 
+    /*
+     * Without inline or static, the panel overlays the viewport, so the content stays in the
+     * document flow and the page itself scrolls. Native wrappers such as Android's
+     * SwipeRefreshLayout only see the document's scroll position.
+     */
+    :host(:not([inline]):not([static])) {
+        height: auto;
+        min-height: 100%;
+    }
+
+    :host(:not([inline]):not([static])) .ak-v2-c-drawer {
+        flex: 1 0 auto;
+        height: auto;
+        overflow-x: clip;
+    }
+
     :host(:not([inline]):not([static])) .ak-v2-c-drawer__main {
-        position: relative;
+        flex: 1 0 auto;
+        overflow: visible;
+    }
+
+    :host(:not([inline]):not([static])) .ak-v2-c-drawer__main > .ak-v2-c-drawer__content {
+        overflow: visible;
     }
 
     :host(:not([inline]):not([static])) .ak-v2-c-drawer__main > .ak-v2-c-drawer__panel {
-        position: absolute;
+        position: fixed;
         inset-block-start: 0;
         inset-block-end: 0;
         inset-inline-end: 0;
