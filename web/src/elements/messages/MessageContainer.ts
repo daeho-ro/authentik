@@ -158,9 +158,16 @@ export class MessageContainer extends AKElement {
         if (changedProperties.has("messages") && this.messages.length) {
             // Invoking the popover is only needed for browsers that support dialogs
             // that support HTMLDialogElement.showModal()
-            const source = findTopmost(this.ownerDocument);
+            const topmost = findTopmost(this.ownerDocument);
 
-            this.showPopover?.({ source });
+            // Only tie the popover to an open dialog. Without one, `findTopmost` falls back to
+            // the document body, an ancestor of this popover, and passing that as the source
+            // crashes some Chromium versions.
+            if (topmost instanceof HTMLDialogElement) {
+                this.showPopover?.({ source: topmost });
+            } else {
+                this.showPopover?.();
+            }
         }
     }
 
