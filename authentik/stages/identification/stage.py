@@ -5,6 +5,7 @@ from functools import cache
 from typing import Any
 
 from django.contrib.auth.hashers import make_password
+from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q
 from django.http import HttpRequest, HttpResponse
@@ -156,9 +157,8 @@ class IdentificationChallengeResponse(ChallengeResponse):
         current_stage: IdentificationStage = IdentificationStage.objects.get(
             pk=self.stage.executor.current_stage.pk
         )
-        return validate_challenge_webauthn(
-            passkey, self.stage, self.stage.get_pending_user(), current_stage.webauthn_stage
-        )
+        user = self.stage.executor.plan.context.get(PLAN_CONTEXT_PENDING_USER, AnonymousUser())
+        return validate_challenge_webauthn(passkey, self.stage, user, current_stage.webauthn_stage)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         """Validate that user exists, and optionally their password, captcha token, or passkey"""

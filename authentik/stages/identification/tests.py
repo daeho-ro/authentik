@@ -74,6 +74,25 @@ class TestIdentificationStagePasskey(APIFlowTestCase):
         self.device.refresh_from_db()
         self.assertIsNotNone(self.device.last_used)
 
+    def test_passkey_auth_other_user_logged_in(self):
+        """Test passkey isn't checked against a different logged in user"""
+        from unittest.mock import patch
+
+        self.client.force_login(create_test_admin_user())
+        url = reverse("authentik_api:flow-executor", kwargs={"flow_slug": self.flow.slug})
+        self.client.get(url)
+
+        with patch(
+            "authentik.stages.identification.stage.validate_challenge_webauthn",
+            return_value=self.device,
+        ) as validate:
+            response = self.client.post(
+                url, {"passkey": {"id": "test"}}, content_type="application/json"
+            )
+
+        self.assertTrue(validate.call_args.args[2].is_anonymous)
+        self.assertStageRedirects(response, reverse("authentik_core:root-redirect"))
+
     def test_passkey_challenge_disabled(self):
         """Test that passkey challenge is not included when webauthn_stage is not set"""
         self.stage.webauthn_stage = None
