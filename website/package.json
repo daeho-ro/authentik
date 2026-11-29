@@ -25,7 +25,7 @@
         "@goauthentik/oxlint-config": "link:../packages/oxlint-config",
         "@goauthentik/tsconfig": "link:../packages/tsconfig",
         "@types/node": "catalog:",
-        "deepmerge-ts": "^7.1.5",
+        "deepmerge-ts": "^8.0.0",
         "escape-string-regexp": "^5.0.0",
         "netlify-plugin-cache": "^1.0.3",
         "netlify-redirect-parser": "^14.4.0",
